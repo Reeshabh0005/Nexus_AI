@@ -14,7 +14,7 @@ try {
 
 const PORT = process.env.PORT || 3001;
 const KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "";
 const IS_PROD = process.env.NODE_ENV === "production";
 
@@ -89,7 +89,7 @@ async function callGemini(prompt, image) {
       headers: { "Content-Type": "application/json", "x-goog-api-key": KEY },
       body: JSON.stringify({
         contents: [{ role: "user", parts }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.7 },
+        generationConfig: { responseMimeType: "application/json" },
       }),
     }
   );
