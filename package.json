@@ -3,19 +3,20 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
-"scripts": {
-  "dev": "concurrently -n client,server -c green,cyan \"npm run client\" \"npm run server\"",
-  "client": "vite",
-  "server": "node server/index.js",
-  "build": "vite build",
-  "start": "node server/index.js"
-},
+  "scripts": {
+    "dev": "concurrently -n client,server -c green,cyan \"npm run client\" \"npm run server\"",
+    "client": "vite",
+    "server": "node server/index.js",
+    "build": "vite build",
+    "start": "node server/index.js"
+  },
   "dependencies": {
     "@react-three/drei": "^9.114.0",
     "@react-three/fiber": "^8.17.10",
     "@vitejs/plugin-react": "^4.3.3",
     "d3-geo": "^3.1.2",
     "framer-motion": "^11.11.0",
+    "pg": "^8.16.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.27.0",

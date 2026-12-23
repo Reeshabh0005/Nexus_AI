@@ -1,4 +1,5 @@
 import http from "node:http";
+import { saveAnalysis } from "./db.js";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -262,6 +263,7 @@ http
 
         const result = await callGemini(buildPrompt(body.engine, body.inputs), body.image);
         recordUse(ip); // only successful analyses count
+        saveAnalysis(body.engine, body.inputs, result); // not awaited: never delays the reply
         return send(res, 200, { result, remaining: Math.max(0, LIMIT - recentHits(ip).length) });
       }
       if (req.method === "GET" || req.method === "HEAD") return serveStatic(req, res);
