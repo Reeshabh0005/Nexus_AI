@@ -78,15 +78,32 @@ function buildPrompt(engineId, inputs) {
   return `${e.role}\n\nUser input:\n${lines || "(no text provided)"}\n\n${SCHEMA}`;
 }
 
+// If one model is busy, try again and then fall back to other models.
 async function callGemini(prompt, image) {
+  const tries = [MODEL, MODEL, "gemini-3.1-flash-lite", "gemini-3.6-flash"];
+  let firstError;
+  for (let i = 0; i < tries.length; i++) {
+    try {
+      return await askModel(tries[i], prompt, image);
+    } catch (err) {
+      firstError ||= err;
+      console.error(`[gemini] ${tries[i]} failed: ${err.message}`);
+      if (i < tries.length - 1) await new Promise((done) => setTimeout(done, 1500));
+    }
+  }
+  throw firstError;
+}
+
+async function askModel(model, prompt, image) {
   const parts = [{ text: prompt }];
   if (image?.data) {
     parts.push({ inline_data: { mime_type: image.mimeType || "image/jpeg", data: image.data } });
   }
   const r = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
     {
       method: "POST",
+      signal: AbortSignal.timeout(45000),
       headers: { "Content-Type": "application/json", "x-goog-api-key": KEY },
       body: JSON.stringify({
         contents: [{ role: "user", parts }],
